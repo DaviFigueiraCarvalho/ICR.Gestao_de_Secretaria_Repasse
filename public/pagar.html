@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pagar repasse · ICR</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<header class="header"><div class="header-in">
+  <img src="assets/icr-logo.svg" alt="">
+  <h1>Pagamento do repasse</h1>
+</div></header>
+
+<main><div class="pay-wrap">
+
+  <!-- carregando / erro -->
+  <section class="card center" id="state-msg">
+    <p class="muted" id="state-text" role="status"><span class="spin"></span> Carregando…</p>
+  </section>
+
+  <!-- checkout -->
+  <div id="state-pay" hidden class="stack">
+    <section class="card">
+      <div class="pay-head">
+        <div class="muted small">Repasse de</div>
+        <h2 id="p-church"></h2>
+        <div class="muted small" id="p-ref"></div>
+      </div>
+      <div class="big num" id="p-value"></div>
+      <div class="muted small">valor do repasse</div>
+      <dl class="sum" id="p-sum"></dl>
+    </section>
+
+    <section class="card">
+      <div id="checkout-form" class="stack">
+        <div>
+          <div class="label" style="font-weight:500;color:var(--foreground)">Forma de pagamento</div>
+          <div class="methods" role="radiogroup" aria-label="Forma de pagamento">
+            <button type="button" class="method" role="radio" aria-checked="true" data-method="pix">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>
+              <b>Pix</b><span class="muted small">Aprovação imediata</span>
+            </button>
+            <button type="button" class="method" role="radio" aria-checked="false" data-method="card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              <b>Cartão de crédito</b><span class="muted small">À vista</span>
+            </button>
+          </div>
+        </div>
+        <div><label for="email">Seu e-mail *</label><input class="input" id="email" type="email" autocomplete="email" placeholder="tesouraria@igreja.com.br"></div>
+        <div id="card-fields" hidden>
+          <div class="grid-2">
+            <div style="grid-column:1/-1"><label for="cc-number">Número do cartão *</label><input class="input" id="cc-number" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000"></div>
+            <div style="grid-column:1/-1"><label for="cc-name">Nome impresso no cartão *</label><input class="input" id="cc-name" autocomplete="cc-name"></div>
+            <div><label for="cc-exp">Validade *</label><input class="input" id="cc-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA"></div>
+            <div><label for="cc-cvv">CVV *</label><input class="input" id="cc-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123"></div>
+            <div style="grid-column:1/-1"><label for="cc-cpf">CPF do titular *</label><input class="input" id="cc-cpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+          </div>
+        </div>
+        <p class="warn" id="card-warn" hidden>Pagamento por cartão indisponível no momento. Use o Pix.</p>
+        <div class="actions end"><button class="btn btn-primary" id="pay" style="width:100%"></button></div>
+      </div>
+
+      <div id="awaiting" class="center" hidden>
+        <div id="await-pix" hidden>
+          <h2 style="font-size:1.125rem">Pague com Pix</h2>
+          <p class="muted small" style="margin:4px 0 0">Valor <b class="num" style="color:var(--foreground)" id="pix-amount"></b>. Abra o app do seu banco e leia o QR Code.</p>
+          <img class="qr" id="pix-qr" alt="QR Code Pix do repasse">
+          <button class="btn" id="copy-pix" style="margin-top:16px">Copiar código Pix</button>
+        </div>
+        <div id="await-card" hidden>
+          <h2 style="font-size:1.125rem">Pagamento em análise</h2>
+          <p class="muted small">Estamos aguardando a confirmação do cartão.</p>
+        </div>
+        <p class="status" role="status"><span class="spin" id="await-spin"></span><span id="await-text">Aguardando confirmação do pagamento…</span></p>
+        <button class="link-btn" id="recheck" hidden style="margin-top:12px;color:var(--brand)">Verificar novamente</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- concluído -->
+  <section class="card done-card" id="state-done" hidden>
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h2 id="done-title">Repasse registrado</h2>
+    <p class="muted small" style="margin:4px 0 0" id="done-sub">O pagamento foi confirmado e o repasse já consta no sistema. Pode fechar esta página.</p>
+    <dl class="sum" id="done-sum"></dl>
+  </section>
+
+</div></main>
+
+<script src="config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/payment.js"></script>
+<script src="js/pagar.js"></script>
+</body>
+</html>
