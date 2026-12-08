@@ -54,9 +54,14 @@ function bindCardMasks() {
 /** Chama check() a cada 5 s até devolver true; ao estourar 10 min chama onTimeout(). Devolve a função que para. */
 function startPolling(check, onTimeout) {
   const started = Date.now();
+  const stop = () => { clearInterval(timer); stopEvents(); };
   const timer = setInterval(async () => {
-    if (await check()) { clearInterval(timer); return; }
-    if (Date.now() - started > POLL_MAX_MS) { clearInterval(timer); onTimeout(); }
+    if (await check()) { stop(); return; }
+    if (Date.now() - started > POLL_MAX_MS) { stop(); onTimeout(); }
   }, POLL_INTERVAL_MS);
-  return () => clearInterval(timer);
+  // Com login, a API avisa na hora (SSE) quando o repasse é registrado; o intervalo vira só reserva
+  const stopEvents = subscribeEvents(async (r) => {
+    if (['repasses', 'calculadora', '*'].includes(r) && await check()) stop();
+  });
+  return stop;
 }

@@ -18,6 +18,19 @@ const send = (res, status, body, type = "application/json") => { res.writeHead(s
 
 async function proxy(req, res, url) {
   if (!API) return send(res, 503, JSON.stringify({ detail: "ICR_API_URL não configurada." }));
+
+  // Stream SSE (/api/v1/events): repassa sem buffer e sem timeout
+  if (url.pathname === PREFIX + "/api/v1/events") {
+    const ctrl = new AbortController();
+    req.on("close", () => ctrl.abort());
+    try {
+      const r = await fetch(API + "/api/v1/events", { headers: { Authorization: req.headers.authorization ?? "" }, signal: ctrl.signal });
+      res.writeHead(r.status, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
+      if (r.body) for await (const chunk of r.body) res.write(chunk);
+      res.end();
+    } catch { if (!res.headersSent) send(res, 503, "{}"); else res.end(); }
+    return;
+  }
   const headers = { "Content-Type": req.headers["content-type"] ?? "application/json" };
   if (req.headers.authorization) headers.Authorization = req.headers.authorization;
   const chunks = [];

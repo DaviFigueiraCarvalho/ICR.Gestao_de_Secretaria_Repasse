@@ -51,3 +51,36 @@ async function fetchApi(path, options = {}) {
   const text = await res.text();
   return text ? JSON.parse(text) : {};
 }
+
+/** Tempo real (SSE): chama onEvent(recurso) quando a API avisa que algo mudou ("repasses", "calculadora"...). Só com login. */
+function subscribeEvents(onEvent) {
+  const token = getToken();
+  if (!token) return () => {};
+  const ctrl = new AbortController();
+  (async () => {
+    let retry = 2000;
+    while (!ctrl.signal.aborted) {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/events`, { headers: { Authorization: `Bearer ${token}` }, signal: ctrl.signal });
+        if (res.status === 401 || res.status === 403) return;
+        if (!res.ok || !res.body) throw new Error('events');
+        retry = 2000;
+        const reader = res.body.getReader(), decoder = new TextDecoder();
+        let buf = '';
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf('\n\n')) >= 0) {
+            const block = buf.slice(0, i); buf = buf.slice(i + 2);
+            for (const line of block.split('\n')) if (line.startsWith('data: ')) onEvent(line.slice(6).trim());
+          }
+        }
+      } catch { if (ctrl.signal.aborted) return; }
+      await new Promise((r) => setTimeout(r, retry));
+      retry = Math.min(retry * 2, 15000);
+    }
+  })();
+  return () => ctrl.abort();
+}

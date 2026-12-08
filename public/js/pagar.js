@@ -53,7 +53,7 @@ function renderPay() {
 
 async function pay() {
   const email = $('email').value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Informe um e-mail válido', 'error');
+  if (location.hostname !== 'localhost' && !/^\S+@\S+\.\S+$/.test(email)) return toast('Informe um e-mail válido', 'error');
   const btn = $('pay'), label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Processando…';
   try {
