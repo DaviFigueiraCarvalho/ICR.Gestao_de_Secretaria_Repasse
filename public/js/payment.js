@@ -39,7 +39,8 @@ async function buildCardPayload() {
     identificationType: 'CPF', identificationNumber: cpf,
   }).catch((e) => { throw new Error(typeof e === "string" ? e : e?.message || e?.[0]?.description || "Não foi possível validar o cartão."); });
   if (!tk?.id) throw new Error('Não foi possível validar o cartão.');
-  return { cardToken: tk.id, paymentMethodId };
+  // O SDK v2 gera o Device ID sozinho em window.MP_DEVICE_SESSION_ID
+  return { cardToken: tk.id, paymentMethodId, deviceId: window.MP_DEVICE_SESSION_ID };
 }
 
 function bindCardMasks() {
