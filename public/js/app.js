@@ -10,7 +10,6 @@ const LIST_PAGE_SIZE = 10;
 
 /* Escopo vem do login: 0 = igreja (fixa), 1 = área (só as igrejas da sua área), 2 = nacional (todas) */
 let session, scope, fixedChurch = null, churchSel, refSel;
-const canSend = () => scope >= 1; // gera link de pagamento para o tesoureiro de outra igreja
 const getChurch = () => (scope === 0 ? fixedChurch : churchSel?.value) ?? null;
 
 /* ───── login ───── */
@@ -176,10 +175,8 @@ function renderSummary() {
     }
     if (aside.closest('#step-0')) {
       aside.append(el('button', { id: 'to-checkout', className: 'btn btn-primary btn-block', style: 'margin-top:20px', textContent: 'Ir para o pagamento →' }));
-      if (canSend()) {
-        aside.append(el('button', { id: 'gen-link', className: 'btn btn-block', textContent: 'Gerar link para o tesoureiro' }));
-        if (state.link) aside.append(linkBox());
-      }
+      aside.append(el('button', { id: 'gen-link', className: 'btn btn-block', textContent: 'Gerar link para o tesoureiro' }));
+      if (state.link) aside.append(linkBox());
     }
   });
 }
