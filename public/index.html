@@ -28,7 +28,38 @@
         <div><label for="p">Senha</label><input class="input" id="p" type="password" autocomplete="current-password"></div>
         <button class="btn btn-primary" type="submit" id="login-btn">Entrar</button>
         <button class="link-btn" type="button" id="forgot" style="display:block;margin-inline:auto">Esqueci minha senha</button>
+        <button class="link-btn" type="button" id="request" style="display:block;margin-inline:auto">Requisitar cadastro</button>
       </form>
+      <div id="request-box" class="stack" hidden>
+        <form id="request-form">
+          <div><label for="rn">Seu nome</label><input class="input" id="rn" autocomplete="name"></div>
+          <button class="btn btn-primary" type="submit" id="request-search">Buscar</button>
+        </form>
+        <p class="muted small center" id="request-msg" role="status" hidden></p>
+        <fieldset id="request-list" hidden></fieldset>
+        <div id="request-phone" hidden><label for="rp">Seu WhatsApp (com DDD)</label><input class="input" id="rp" type="tel" autocomplete="tel"></div>
+        <button class="btn btn-primary" type="button" id="request-send" hidden>Requisitar cadastro</button>
+        <button class="link-btn" type="button" id="request-new" style="display:block;margin-inline:auto" hidden>Não me encontrei: pedir meu cadastro</button>
+        <form id="new-form" hidden>
+          <p class="muted small center">Preencha seus dados. A secretaria confere antes de cadastrar.</p>
+          <div><label for="n-name">Seu nome completo</label><input class="input" id="n-name" autocomplete="name" required minlength="3"></div>
+          <div><label for="n-gender">Gênero</label><select class="input" id="n-gender" required><option value="" disabled selected>Selecione</option><option value="1">Homem</option><option value="2">Mulher</option></select></div>
+          <div><label for="n-birth">Data de nascimento</label><input class="input" id="n-birth" type="date" required></div>
+          <div><label for="n-phone">Seu WhatsApp (com DDD)</label><input class="input" id="n-phone" type="tel" required></div>
+          <div><label for="n-church">Igreja</label><select class="input" id="n-church" required></select></div>
+          <div><label for="n-cell">Célula (se souber)</label><select class="input" id="n-cell"></select></div>
+          <label><input type="checkbox" id="n-married"> Sou casado(a)</label>
+          <fieldset id="n-spouse" hidden disabled>
+            <legend>Seu cônjuge</legend>
+            <div><label for="s-name">Nome completo</label><input class="input" id="s-name" required minlength="3"></div>
+            <div><label for="s-birth">Data de nascimento</label><input class="input" id="s-birth" type="date" required></div>
+            <div><label for="s-phone">WhatsApp (opcional)</label><input class="input" id="s-phone" type="tel"></div>
+            <div><label for="s-wedding">Data do casamento (opcional)</label><input class="input" id="s-wedding" type="date"></div>
+          </fieldset>
+          <button class="btn btn-primary" type="submit" id="new-send">Enviar pedido de cadastro</button>
+        </form>
+        <button class="link-btn" type="button" id="request-back" style="display:block;margin-inline:auto">Voltar ao login</button>
+      </div>
       <form id="forgot-form" hidden>
         <p class="muted small center">Informe seu usuário e envie a mensagem pelo WhatsApp para redefinir a senha.</p>
         <div><label for="fu">Usuário</label><input class="input" id="fu" autocomplete="username"></div>

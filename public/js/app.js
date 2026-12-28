@@ -40,6 +40,93 @@ $('forgot-form').addEventListener('submit', (e) => {
   window.open(`https://wa.me/5521964297572?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 });
 
+/* ───── requisitar cadastro ───── */
+const REQUESTS = '/api/v1/access-requests';
+let candidateId = null;
+const requestMessage = (text) => { $('request-msg').textContent = text; $('request-msg').hidden = !text; };
+const clearCandidates = () => { candidateId = null; $('request-list').hidden = $('request-send').hidden = $('request-new').hidden = $('request-phone').hidden = true; };
+const showRequest = (on) => {
+  $('login-form').hidden = on;
+  $('request-box').hidden = !on;
+  if (on) { $('request-form').hidden = false; $('new-form').hidden = true; requestMessage(''); clearCandidates(); $('rn').focus(); }
+};
+$('request').addEventListener('click', () => showRequest(true));
+$('request-back').addEventListener('click', () => showRequest(false));
+
+$('request-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('rn').value.trim();
+  if (name.length < 3) return toast('Digite pelo menos 3 letras do nome', 'error');
+  const btn = $('request-search'); btn.disabled = true;
+  try {
+    const found = await fetchApi(`${REQUESTS}/candidates?name=${encodeURIComponent(name)}`);
+    clearCandidates();
+    requestMessage(found.length ? '' : 'Ninguém encontrado com esse nome.');
+    $('request-new').hidden = false;
+    if (!found.length) return;
+    // textContent/append: nomes vêm do banco e nunca viram HTML
+    $('request-list').replaceChildren(el('legend', { textContent: 'Quem é você?' }), ...found.map((c) =>
+      el('label', { className: 'candidate' },
+        el('input', { type: 'radio', name: 'candidate', onchange: () => { candidateId = c.memberId; $('request-send').disabled = false; } }),
+        el('span', {}, el('span', { textContent: c.name }), el('span', { className: 'muted small', textContent: `${c.churchName} · ${c.cellName}` })))));
+    $('request-list').hidden = $('request-send').hidden = $('request-phone').hidden = false;
+    $('request-send').disabled = true;
+  } catch (err) { toast(err.message, 'error'); }
+  finally { btn.disabled = false; }
+});
+
+$('request-send').addEventListener('click', async () => {
+  const phone = $('rp').value;
+  if (![10, 11].includes(phone.replace(/\D/g, '').length)) return toast('Informe seu WhatsApp com DDD', 'error');
+  const btn = $('request-send'); btn.disabled = true;
+  try {
+    await fetchApi(REQUESTS, { method: 'POST', body: JSON.stringify({ memberId: candidateId, phone }) });
+    clearCandidates();
+    $('request-form').hidden = true;
+    requestMessage('Pedido enviado. Depois de aprovado, a secretaria envia seu login para o WhatsApp informado.');
+  } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+});
+
+/* quem não se achou: envia os dados da própria família para a secretaria conferir */
+let churchOptions = [];
+const option = (value, text) => el('option', { value, textContent: text });
+const fillCells = () => {
+  const cells = churchOptions.find((c) => String(c.id) === $('n-church').value)?.cells ?? [];
+  $('n-cell').replaceChildren(option('', 'Não sei'), ...cells.map((c) => option(c.id, c.name)));
+};
+$('n-church').addEventListener('change', fillCells);
+$('n-married').addEventListener('change', (e) => { $('n-spouse').hidden = $('n-spouse').disabled = !e.target.checked; });
+$('request-new').addEventListener('click', async () => {
+  clearCandidates(); requestMessage('');
+  $('request-form').hidden = true;
+  $('new-form').hidden = false;
+  $('n-name').value = $('rn').value.trim();
+  try {
+    churchOptions = await fetchApi(`${REQUESTS}/churches`);
+    $('n-church').replaceChildren(option('', 'Selecione'), ...churchOptions.map((c) => option(c.id, c.name)));
+    fillCells();
+  } catch (err) { toast(err.message, 'error'); }
+});
+$('new-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const person = (p) => ({ name: $(`${p}-name`).value, birthDate: $(`${p}-birth`).value, phone: $(`${p}-phone`).value || null });
+  const married = $('n-married').checked;
+  const btn = $('new-send'); btn.disabled = true;
+  try {
+    await fetchApi(`${REQUESTS}/new-family`, { method: 'POST', body: JSON.stringify({
+      gender: Number($('n-gender').value),
+      requester: person('n'),
+      spouse: married ? person('s') : null,
+      weddingDate: (married && $('s-wedding').value) || null,
+      churchId: Number($('n-church').value),
+      cellId: Number($('n-cell').value) || null,
+    }) });
+    $('new-form').reset(); $('new-form').hidden = true;
+    requestMessage('Pedido enviado. Depois de aprovado, a secretaria envia seu login para o WhatsApp informado.');
+  } catch (err) { toast(err.message, 'error'); }
+  finally { btn.disabled = false; }
+});
+
 /* ───── app ───── */
 async function startApp() {
   session = getSession();

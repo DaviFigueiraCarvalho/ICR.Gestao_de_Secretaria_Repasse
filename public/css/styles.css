@@ -151,6 +151,9 @@ legend { font-size: 0.875rem; font-weight: 500; padding: 0; margin-bottom: 4px; 
 .login-box .card { border: 0; border-radius: 1rem; padding: 32px; }
 .login-box form > * + * { margin-top: 16px; }
 .login-box .btn { width: 100%; padding: 12px; font-weight: 600; }
+.candidate { display: flex; gap: 12px; align-items: flex-start; padding: 8px 12px; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.candidate span span { display: block; }
+#new-form fieldset > div + div { margin-top: 16px; }
 
 /* SmartSelect */
 .ss { position: relative; }
