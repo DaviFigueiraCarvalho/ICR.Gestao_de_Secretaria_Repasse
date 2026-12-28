@@ -27,6 +27,13 @@
         <div><label for="u">Usuário</label><input class="input" id="u" autocomplete="username"></div>
         <div><label for="p">Senha</label><input class="input" id="p" type="password" autocomplete="current-password"></div>
         <button class="btn btn-primary" type="submit" id="login-btn">Entrar</button>
+        <button class="link-btn" type="button" id="forgot" style="display:block;margin-inline:auto">Esqueci minha senha</button>
+      </form>
+      <form id="forgot-form" hidden>
+        <p class="muted small center">Informe seu usuário e envie a mensagem pelo WhatsApp para redefinir a senha.</p>
+        <div><label for="fu">Usuário</label><input class="input" id="fu" autocomplete="username"></div>
+        <button class="btn btn-primary" type="submit">Enviar pelo WhatsApp</button>
+        <button class="link-btn" type="button" id="forgot-back" style="display:block;margin-inline:auto">Voltar ao login</button>
       </form>
     </div>
   </div>
@@ -94,7 +101,7 @@
           <p class="warn" id="card-warn" hidden>Pagamento por cartão indisponível: defina <code>MP_PUBLIC_KEY</code> no servidor. Use o Pix enquanto isso.</p>
           <div class="actions">
             <button class="btn" id="back">← Voltar</button>
-            <button class="btn btn-primary" id="pay"></button>
+            <button class="btn btn-primary" id="pay" data-enter-submit></button>
           </div>
         </div>
 
@@ -128,6 +135,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="js/enter-nav.js"></script>
 <script src="js/api.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/smart-select.js"></script>

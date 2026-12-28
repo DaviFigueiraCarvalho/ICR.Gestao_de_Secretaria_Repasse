@@ -73,6 +73,7 @@ function createSmartSelect(host, { label, required = false, placeholder = 'Selec
     selected = it;
     trigger.textContent = it.name; trigger.classList.remove('empty');
     close(); onSelect?.(it);
+    window.nextField?.(trigger)?.focus();
   }
   function move(delta) {
     if (!items.length) return;

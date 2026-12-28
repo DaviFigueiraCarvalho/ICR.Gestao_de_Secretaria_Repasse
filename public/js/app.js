@@ -24,6 +24,22 @@ $('login-form').addEventListener('submit', async (e) => {
 });
 $('logout').addEventListener('click', logout);
 
+/* ───── esqueci minha senha ───── */
+const showForgot = (on) => {
+  $('login-form').hidden = on;
+  $('forgot-form').hidden = !on;
+  if (on) { $('fu').value = $('u').value; $('fu').focus(); }
+};
+$('forgot').addEventListener('click', () => showForgot(true));
+$('forgot-back').addEventListener('click', () => showForgot(false));
+$('forgot-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const u = $('fu').value.trim();
+  if (!u) return toast('Informe seu usuário', 'error');
+  const msg = `Olá! Esqueci minha senha do Sistema de Gestão da ICR. Meu usuário é: ${u}`;
+  window.open(`https://wa.me/5521964297572?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+});
+
 /* ───── app ───── */
 async function startApp() {
   session = getSession();
@@ -175,6 +191,7 @@ function renderSummary() {
     }
     if (aside.closest('#step-0')) {
       aside.append(el('button', { id: 'to-checkout', className: 'btn btn-primary btn-block', style: 'margin-top:20px', textContent: 'Ir para o pagamento →' }));
+      aside.lastChild.setAttribute('data-enter-submit', '');
       aside.append(el('button', { id: 'gen-link', className: 'btn btn-block', textContent: 'Gerar link para o tesoureiro' }));
       if (state.link) aside.append(linkBox());
     }
